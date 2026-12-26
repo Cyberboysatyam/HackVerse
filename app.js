@@ -67,7 +67,7 @@ if(node.dataset.prompt){askMentor(node.dataset.prompt);return}
 if(node.dataset.close){$(node.dataset.close).close();return}
 if(node.dataset.closeSearch){$('searchDialog').close();return}
 if(node.id==='exportProgress'){const record={academy:'HackVerse',name:state.name,xp:totalXP(),rank:rank(),completed:labs.filter(completed).map(l=>({name:l.name,xp:l.xp,completedAt:state.completed[l.id]})),badges:achievementData().filter(a=>a[3]).map(a=>a[0])};const url=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='hackverse-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Progress exported.');return}
-if(node.id==='resetProgress'){if(confirm('Reset all completed labs, XP, badges and saved labs on this browser?')){const n=state.name;state=defaults();state.name=n;initV2();card=null;flipped=false;practice=false;persist();location.reload();toast('Progress reset.')}return}
+if(node.id==='resetProgress'){if(confirm('Reset this learner’s progress, notes, groups, created rooms and avatar rewards? A backup will download first.')){backup();const n=state.name;state=defaults();state.name=n;initV2();card=null;flipped=false;practice=false;persist();location.reload();toast('Progress reset.')}return}
 if(node.matches('[data-nav]'))closeSidebar();
 });
 document.addEventListener('input',e=>{if(e.target.id==='roomSearch'){query=e.target.value;$('labList').innerHTML=listMarkup()}if(e.target.id==='globalSearch')search()});
@@ -171,7 +171,7 @@ function speak(text){
 function decorate(l){
  $('avatar').innerHTML=sym(avatars[state.avatar])
  if(!l)return
- state.last=l.id;persist()
+ if(state.last!==l.id){state.last=l.id;persist()}
  const label=['English','हिन्दी','Hinglish']
  const box=document.querySelector('.lesson')
  box.querySelector('h2').insertAdjacentHTML('afterend',`<div class="actions language">${label.map((n,i)=>op('lang',n,i,state.language===i?'active':'')).join('')}${op('voice',sym('Headphones')+' Listen',l.id)}${op('stop','Stop')}</div>
@@ -200,12 +200,12 @@ function shareLink(url,title){
 const season=()=>new Date().toISOString().slice(0,7)
 const seedList=(seed)=>labs.filter(l=>!l.ctf).map((l,i)=>[l,Math.sin((i+3)*(seed+17)*91.71)]).sort((a,b)=>a[1]-b[1]).slice(0,5).map(r=>r[0])
 let round=null
-function startRound(mode,id){
+function startRound(mode,id,rivalData=null){
  const weekly=mode==='weekly', duel=mode==='duel', ctf=mode==='flags', practice=mode==='solo'
  const rival=$('rival')?.value.trim()||'Player 2'
- const seed=weekly?week():dayIndex()+Math.floor(Math.random()*9999)
+ const seed=rivalData?.s??(weekly?week():dayIndex()+Math.floor(Math.random()*9999))
  const set=practice?[labBy(id)]:ctf?labs.filter(l=>l.ctf):seedList(seed)
- round={set,mode,duel,player:0,index:0,names:[state.name,rival],scores:[0,0],passed:false,answer:null,done:false,missed:[],week:week()}
+ round={set,mode,duel,seed,rivalData,player:0,index:0,names:[state.name,rival],scores:[0,0],passed:false,answer:null,done:false,missed:[],week:week()}
  if(location.hash!=='#arena')route('arena')
  else render()
 }
@@ -215,10 +215,11 @@ function arena(){
  if(!r)return intro('Battle arena','Play together on one device, or share the same weekly set with friends.')+
  `<div class="path-page"><article class="panel highlight"><span class="eyebrow">Season ${season()} · Week ${week()}</span><h2>Weekly tournament</h2><p>Five questions for everyone this week. Post your best score on GitHub if you want to join the public board.</p><div class="actions">${op('round','Start tournament','weekly','primary')}${op('invite','Share challenge')}</div></article>
  <article class="panel"><span class="eyebrow">Same device</span><h2>1v1 knowledge duel</h2><p>Take turns in private. Both players get the same five questions.</p><input id="rival" maxlength="24" placeholder="Player 2" aria-label="Second player name">${op('round','Play 1v1','duel')}</article>
+ <article class="panel"><span class="eyebrow">Two devices</span><h2>Link duel</h2><p>Play five questions, then send your challenge link to a friend. They play the same set and can send their result back. Scores are self-reported.</p>${op('round','Start link duel','link')}</article>
  <article class="panel"><span class="eyebrow">Capture the flag</span><h2>Five-flag sprint</h2><p>Read five case files, then submit the embedded flags. Share the sprint link to compare scores with friends.</p><div class="actions">${op('round','Start sprint','flags')}${op('invite','Share sprint','flags')}</div></article>
  <article class="panel"><span class="eyebrow">Interview prep</span><h2>Mock interview</h2><p>Practice five scenario questions and review a model answer after each decision.</p>${op('interview','Begin interview')}</article></div>
  <section class="panel later"><h2>Recent results</h2>${state.duels.slice(0,8).map(x=>`<div class="module-row">${esc(x.title)}<span>${esc(x.result)}</span></div>`).join('')||'<p>Your completed rounds will appear here.</p>'}</section>`
- if(r.done)return `<section class="panel round"><span class="eyebrow">Round complete</span><h1>${r.duel?(r.scores[0]===r.scores[1]?'Draw':esc(r.names[r.scores[0]>r.scores[1]?0:1])+' wins'):'Your results'}</h1><h2>${scoreLine(r)}</h2><p>${r.missed.length?'Review these topics':'All answers correct.'}</p>${[...new Set(r.missed)].map(rowLab).join('')}<div class="actions">${op('end','Back to arena','','primary')}${link('#leaderboard','Leaderboard')}${r.mode==='weekly'?op('post','Share score on GitHub'):''}</div></section>`
+ if(r.done)return `<section class="panel round"><span class="eyebrow">Round complete</span><h1>${r.duel?(r.scores[0]===r.scores[1]?'Draw':esc(r.names[r.scores[0]>r.scores[1]?0:1])+' wins'):'Your results'}</h1><h2>${scoreLine(r)}</h2>${r.rivalData?'<p>'+esc(r.rivalData.n)+' · '+r.rivalData.v+'/5 · '+(r.scores[0]===r.rivalData.v?'Draw':r.scores[0]>r.rivalData.v?'You win':'Your friend wins')+'</p>':''}${r.mode==='link'?op('sendduel',r.rivalData?'Share result':'Challenge a friend'):''}<p>${r.missed.length?'Review these topics':'All answers correct.'}</p>${[...new Set(r.missed)].map(rowLab).join('')}<div class="actions">${op('end','Back to arena','','primary')}${link('#leaderboard','Leaderboard')}${r.mode==='weekly'?op('post','Share score on GitHub'):''}</div></section>`
  const l=r.set[r.index]
  if(r.passed)return `<div class="panel round"><h2>Pass the device to ${esc(r.names[1])}</h2><p>Player one has finished. Keep their results hidden until both turns end.</p>${op('pass','I’m ready','','primary')}</div>`
  const reviewed=r.answer!==null
@@ -416,7 +417,12 @@ document.addEventListener('click',async e=>{
  case 'start':state.campaign=true;persist();route('lab/'+v);break
  case 'chapter':{const [t,r,id,desc]=chapters[i];pop(t,`<p>${r} · ${desc}</p>${i<=stage()?op('go','Open mission',id,'primary'):'<p>Finish the earlier chapters to unlock this mission.</p>'}`);break}
  case 'go':$('pop').close();state.campaign=true;persist();route('lab/'+v);break
- case 'lang':state.language=i;persist();render();break
+ case 'lang':{const room=currentLab(),notes=$('notes')?.value,flag=$('flagInput')?.value,cmd=$('terminalCommand')?.value
+ state.language=i;persist();render()
+ if(room&&notes!==undefined)$('notes').value=notes
+ if(flag)$('flagInput').value=flag
+ if(cmd)$('terminalCommand').value=cmd
+ break}
  case 'note':state.notes[v]=$('notes').value;if(persist())toast('Notes saved.');break
  case 'voice':speak(brief(l));break
  case 'stop':stopVoice();break
@@ -434,6 +440,8 @@ document.addEventListener('click',async e=>{
  const a=weeklyHigh();if(a<0)return toast('Complete the weekly tournament first.')
  pop('Share this week’s result',`<p>GitHub will show a public draft with your GitHub username and score of ${a}/5. Submit only if you want the score listed.</p>${remote(issueLink('[HV '+season()+' W'+week()+'] '+a+'/5','HackVerse weekly result. Self-reported score: '+a+'/5.'),'Review GitHub draft')}`);break}
  case 'loadscores':await loadScores();break
+ case 'sendduel':{const r=round, me={n:state.name,s:r.seed,v:r.scores[0]}
+ shareLink(base()+'#arena/'+hashPayload(r.rivalData?{first:r.rivalData,second:me}:me),'Share duel name and score');break}
  case 'invite':shareLink(base()+'#arena/'+(v==='flags'?'flags':'weekly'),'Share a challenge');break
  case 'share':shareLink(base()+'#card/'+hashPayload(summary()),'Share name, group, avatar and progress');break
  case 'copy':try{await navigator.clipboard.writeText($('shareURL').value);b.textContent='Copied'}catch{$('shareURL').select();b.textContent='Select and copy manually'}break
@@ -455,6 +463,16 @@ document.addEventListener('click',async e=>{
  }
 })
 function handleInvite(){
+ if(currentPage==='arena'&&slug()&&!['weekly','flags'].includes(slug())&&!round){
+ const d=unpack(slug())
+ const valid=o=>o&&typeof o.n==='string'&&o.n.length<=30&&Number.isSafeInteger(o.s)&&o.s>0&&o.s<1000000&&Number.isInteger(o.v)&&o.v>=0&&o.v<=5
+ if(valid(d)){
+ history.replaceState(null,'','#arena');startRound('link',null,{n:d.n,s:d.s,v:d.v})
+ pop('Link duel','<p>'+esc(d.n)+' sent you five questions. Complete your round to compare scores.</p><button class="button primary" data-close="pop">Play round</button>')
+ }else if(valid(d?.first)&&valid(d?.second)&&d.first.s===d.second.s){
+ pop('Duel results','<p>'+esc(d.first.n)+' · '+d.first.v+'/5</p><p>'+esc(d.second.n)+' · '+d.second.v+'/5</p><h3>'+(d.first.v===d.second.v?'Draw':esc(d.first.v>d.second.v?d.first.n:d.second.n)+' wins')+'</h3><p>Shared results are self-reported.</p>')
+ }else toast('Invalid duel link.')
+ }
  if(currentPage==='studio'&&slug())playCase(unpack(slug()))
  if(currentPage==='arena'&&['weekly','flags'].includes(slug())&&!round){const mode=slug();history.replaceState(null,'','#arena');startRound(mode)}
 }

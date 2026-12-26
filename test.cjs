@@ -52,12 +52,17 @@ for(const mode of ['weekly','interview','flags','duel']){
  if(mode==='duel')assert.equal(round.scores[1],5)
 }
 assert.equal(weeklyHigh(),5)
+startRound('link',null,{n:'Learner 2',s:60050,v:4})
+assert.equal(round.set.map(l=>l.id).join(),seedList(60050).map(l=>l.id).join())
+for(let i=0;i<5;i++){score(round.set[i].answer);advance()}
+assert(arena().includes('You win'))
+assert(arena().includes('Share result'))
 const restored=cleanBackup({app:'HackVerse-2',data:state})
 assert.equal(Object.keys(restored.completed).length,52)
 assert(validProfile(unpack(hashPayload(summary()))))
 assert(!validProfile({n:'bad'}))
 const check=JSON.parse(localStorage.getItem('hackverse-academy-v1'))
-assert.equal(check.duels.length,4)
+assert.equal(check.duels.length,5)
 console.log('PASS — 52 labs, all routes, 10 paths, 5 flags, story, duplicate XP, reviews, quizzes, 1v1, backups and profile snapshots.')
 `
 vm.runInContext(js.slice(0,js.lastIndexOf('})();'))+test+'\n})();',context)

@@ -130,3 +130,14 @@ input,select,textarea{max-width:100%}
 @media(max-width:400px){.path-icon{width:40px;height:40px}.path-card .button{padding:6px 9px}.topbar-left strong{max-width:25vw}.city .button{font-size:13px}.stats{gap:7px}.stat-icon{width:30px;height:32px}.stat strong{font-size:18px}.stat svg{width:19px}.board{gap:6px}.topbar{padding:0 9px}.path-detail p{font-size:12px}.topbar-right{gap:4px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 
+@media(min-width:721px){
+ .city:before,.district:before{background-position:60% 24%}
+ .city:before{background-image:linear-gradient(90deg,#061720 0%,#061720f0 22%,#061720ad 43%,#06172000 72%),url('./city.webp')}
+ .city-copy{min-height:283px}
+ .path-card .path-detail p{font-size:13px;margin:3px 0 7px}
+ .path-card .path-detail{padding-right:8px}
+}
+.panel .tag{max-width:100%;white-space:normal}
+.round>.actions{margin-top:14px}
+#notes{resize:vertical}
+@media(max-width:720px){.city:before{background-position:78% 22%}.topbar-left strong{min-width:0}.sidebar.open{height:100dvh}.greet h1{font-size:24px}}

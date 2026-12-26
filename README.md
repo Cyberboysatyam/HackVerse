@@ -9,7 +9,7 @@ Explore a fictional company's operations from IT intern to CISO. A ten-chapter c
 Open **First shift**. Enter `help` in the practice terminal, inspect the training files and submit your first flag. The terminal only reads fictional text records and has no real shell. Choose English, Hindi or Hinglish in a room for the briefing or a short translated summary. Exercises are in English.
 
 - 52 practice rooms across 10 learning paths, including 5 capture-the-flag cases and 6 guided simulators.
-- Daily and weekly objectives, avatar rewards, revision cards, interview practice and same-device two-player duels.
+- Daily and weekly objectives, avatar rewards, revision cards, interview practice and same-device two-player duels and asynchronous link duels across devices.
 - Local learning analytics, downloadable portfolios and printable self-study certificates. To save a certificate as PDF, open the downloaded HTML file and use Print.
 - Create and share practice rooms from Lab Studio. Shared links contain the entire question and answer. Profile links contain snapshots of the displayed profile and progress. Use fictional names and cases.
 - Public community threads use GitHub Issues. Posting a tournament score requires reviewing and submitting an issue on GitHub. The scoreboard reads the 100 latest repository issues on request. Results are self-reported. Tournament weeks use Monday UTC. The GitHub API may rate-limit requests.
