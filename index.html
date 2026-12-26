@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1019">
+<meta name="description" content="HackVerse — learn cybersecurity in safe, interactive training rooms.">
+<title>HackVerse · Cybersecurity Academy</title>
+<link rel="stylesheet" href="styles.css">
+<script defer src="content.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+<a class="brand" href="#dashboard" aria-label="HackVerse dashboard"><span class="brand-mark"><span>H</span></span><div>Hack<span>Verse</span><small>SECURITY ACADEMY</small></div></a>
+<nav class="nav" aria-label="Main navigation">
+<span class="nav-label">WORKSPACE</span>
+<a href="#dashboard" data-nav="dashboard"><span class="nav-icon">◈</span>Dashboard</a>
+<a href="#paths" data-nav="paths"><span class="nav-icon">⎔</span>Learning paths</a>
+<a href="#rooms" data-nav="rooms"><span class="nav-icon">▦</span>Practice labs <small>12</small></a>
+<a href="#ctf" data-nav="ctf"><span class="nav-icon">⚑</span>CTF arena</a>
+<span class="nav-label">COMMUNITY</span>
+<a href="#leaderboard" data-nav="leaderboard"><span class="nav-icon">♜</span>Leaderboard</a>
+<a href="#achievements" data-nav="achievements"><span class="nav-icon">✷</span>Achievements</a>
+<a href="#bookmarks" data-nav="bookmarks"><span class="nav-icon">◇</span>Saved labs</a>
+<span class="nav-label">PREFERENCES</span>
+<a href="#settings" data-nav="settings"><span class="nav-icon">⚙</span>Settings</a>
+</nav>
+<div class="sidebar-bottom">
+<div class="safe"><span class="live-dot"></span><div><strong>Sandbox mode</strong><small>No external targets</small></div></div>
+<button class="profile" id="profileButton"><span class="avatar" id="avatar">L</span><span><strong id="profileName">Learner</strong><small id="profileRank">Cyber Recruit</small></span><span class="profile-chevron">›</span></button>
+</div>
+</aside>
+<section class="workspace">
+<header class="topbar">
+<div class="topbar-left"><button class="icon-button mobile-menu" id="menuButton" aria-label="Open menu">☰</button><span class="crumb">HackVerse</span><span class="crumb-slash">/</span><strong id="pageTitle">Dashboard</strong></div>
+<div class="topbar-right"><button class="search-trigger" id="searchButton"><span>⌕</span><span>Search labs...</span><kbd>Ctrl K</kbd></button><button class="top-mentor" id="mentorButton"><span>✦</span> Lab mentor</button><button class="icon-button" id="notificationButton" aria-label="Notifications">♧<i></i></button></div>
+</header>
+<main id="main" tabindex="-1"></main>
+<footer><span>HackVerse Academy</span><span>Learn responsibly. Practice safely.</span></footer>
+</section>
+</div>
+<div id="overlay" class="overlay" hidden></div>
+<aside id="mentorPanel" class="mentor-panel" hidden><div class="panel-head"><div><span class="eyebrow">TRAINING ASSISTANT</span><h2>Lab mentor</h2></div><button class="icon-button" id="closeMentor" aria-label="Close mentor">×</button></div><p class="muted">Contextual hints from built-in lesson guidance.</p><div class="mentor-messages" id="mentorMessages"><div class="bubble"><strong>HackVerse mentor</strong><p>Ready when you are. Open a room or ask for help with the fundamentals.</p></div></div><div class="quick-prompts"><button data-prompt="What should I practice?">Next lab</button><button data-prompt="Give me a hint">Get a hint</button><button data-prompt="Explain Linux basics">Linux basics</button></div><form id="mentorForm" class="mentor-form"><input id="mentorInput" placeholder="Ask about a lab…" required autocomplete="off"><button class="button primary" aria-label="Send message">Send</button></form></aside>
+<dialog id="searchDialog"><div class="dialog-head"><h2>Find a training room</h2><button class="icon-button" data-close="searchDialog" aria-label="Close search">×</button></div><input id="globalSearch" placeholder="Search by name, topic or skill…" autocomplete="off"><div id="searchResults" class="search-results"></div></dialog>
+<dialog id="notices"><div class="dialog-head"><h2>Notifications</h2><button class="icon-button" data-close="notices" aria-label="Close notifications">×</button></div><div id="noticeContent"></div></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>
